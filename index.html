@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Random Quote Generator</title>
+    
+    <!-- Google Font: Poppins for clean typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Reset and base styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            /* iPhone-style gradient background */
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 25%, #d299c2 50%, #fef9d7 75%, #89d4cf 100%);
+            background-attachment: fixed;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* Subtle animated background pattern for glass effect */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.3) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(255, 255, 255, 0.2) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.15) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+            animation: backgroundShift 20s ease-in-out infinite;
+        }
+        
+        @keyframes backgroundShift {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.8;
+            }
+        }
+        
+        /* Greeting page container - iPhone Glass Theme */
+        .greeting-container {
+            /* Glassmorphism effect */
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(40px) saturate(180%);
+            -webkit-backdrop-filter: blur(40px) saturate(180%);
+            border-radius: 32px;
+            padding: 60px 50px;
+            max-width: 600px;
+            width: 100%;
+            /* iPhone-style soft shadows */
+            box-shadow: 
+                0 8px 32px 0 rgba(31, 38, 135, 0.15),
+                0 2px 16px 0 rgba(31, 38, 135, 0.1),
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.6);
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            /* Subtle border with glass effect */
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            animation: fadeInScale 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+        }
+        
+        /* Glass reflection effect */
+        .greeting-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(255, 255, 255, 0.6) 50%, 
+                transparent
+            );
+            pointer-events: none;
+        }
+        
+        .greeting-container.hidden {
+            display: none;
+        }
+        
+        .greeting-icon {
+            font-size: 4rem;
+            color: rgba(255, 255, 255, 0.95);
+            margin-bottom: 25px;
+            animation: bounceIn 1s ease-out;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.1));
+        }
+        
+        .greeting-text {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.98);
+            margin-bottom: 15px;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+            letter-spacing: -0.5px;
+            text-shadow: 0 2px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .greeting-subtext {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.85);
+            margin-bottom: 40px;
+            animation: fadeInUp 0.8s ease-out 0.4s both;
+            font-weight: 400;
+            text-shadow: 0 1px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .continue-btn {
+            /* Glass button with subtle gradient */
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            color: rgba(255, 255, 255, 0.98);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            padding: 16px 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: 'Poppins', sans-serif;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 
+                0 4px 15px rgba(0, 0, 0, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.6);
+            letter-spacing: 0.3px;
+            animation: fadeInUp 0.8s ease-out 0.6s both;
+            text-shadow: 0 1px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .continue-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(255, 255, 255, 0.4), 
+                transparent
+            );
+            transition: left 0.5s;
+        }
+        
+        .continue-btn:hover::before {
+            left: 100%;
+        }
+        
+        .continue-btn:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.4);
+            box-shadow: 
+                0 8px 25px rgba(0, 0, 0, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.7);
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .continue-btn:active {
+            transform: translateY(0);
+            box-shadow: 
+                0 2px 10px rgba(0, 0, 0, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.5);
+        }
+        
+        .continue-btn i {
+            margin-left: 8px;
+            font-size: 0.9rem;
+        }
+        
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        @keyframes bounceIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.3);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.1);
+            }
+            70% {
+                transform: scale(0.9);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+        
+        /* Quote card container - Flip card wrapper */
+        .quote-container {
+            max-width: 700px;
+            width: 100%;
+            height: 600px;
+            perspective: 1000px;
+            display: none;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .quote-container.show {
+            display: block;
+        }
+        
+        /* Flip card inner container */
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+        
+        .card-inner.flipped {
+            transform: rotateY(180deg);
+        }
+        
+        .card-inner:not(.flipped) .card-front {
+            cursor: default;
+        }
+        
+        /* Flip hint animation */
+        .flip-hint {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.85rem;
+            color: #718096;
+            display: none;
+            align-items: center;
+            gap: 8px;
+            animation: pulseHint 2s ease-in-out infinite;
+            pointer-events: none;
+        }
+        
+        .flip-hint.show {
+            display: flex;
+        }
+        
+        .flip-hint i {
+            animation: flipIcon 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulseHint {
+            0%, 100% {
+                opacity: 0.6;
+                transform: translateX(-50%) translateY(0);
+            }
+            50% {
+                opacity: 1;
+                transform: translateX(-50%) translateY(-5px);
+            }
+        }
+        
+        @keyframes flipIcon {
+            0%, 100% {
+                transform: rotateY(0deg);
+            }
+            50% {
+                transform: rotateY(180deg);
+            }
+        }
+        
+        .flip-hint.hidden {
+            display: none;
+        }
+        
+        /* Front and back of card */
+        .card-front,
+        .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 24px;
+            background: white;
+            box-shadow: 
+                0 25px 80px rgba(0, 0, 0, 0.15),
+                0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 50px 45px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .card-back {
+            transform: rotateY(180deg);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .card-front:hover {
+            transform: translateY(-5px);
+            box-shadow: 
+                0 30px 90px rgba(0, 0, 0, 0.2),
+                0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        /* Header section */
+        .header {
+            margin-bottom: 35px;
+        }
+        
+        .header h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+        
+        .header p {
+            font-size: 0.9rem;
+            color: #718096;
+            font-weight: 400;
+        }
+        
+        /* Quote icon decoration */
+        .quote-icon {
+            font-size: 3rem;
+            color: #667eea;
+            opacity: 0.15;
+            margin-bottom: 20px;
+            display: block;
+        }
+        
+        /* Quote text styling */
+        .quote-text {
+            font-size: 1.65rem;
+            font-weight: 500;
+            color: #2d3748;
+            line-height: 1.8;
+            margin-bottom: 30px;
+            min-height: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 10px;
+            position: relative;
+        }
+        
+        .quote-text::before {
+            content: '"';
+            font-size: 4rem;
+            color: #667eea;
+            opacity: 0.2;
+            position: absolute;
+            left: -10px;
+            top: -20px;
+            font-family: Georgia, serif;
+            line-height: 1;
+        }
+        
+        /* Back card styling - Meaning section */
+        .meaning-header {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            color: white;
+            opacity: 0.95;
+        }
+        
+        .meaning-icon {
+            font-size: 2.5rem;
+            margin-bottom: 25px;
+            opacity: 0.9;
+        }
+        
+        .meaning-text {
+            font-size: 1.3rem;
+            font-weight: 400;
+            line-height: 1.8;
+            color: white;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 20px;
+            text-align: left;
+        }
+        
+        /* Typewriter cursor effect */
+        .typewriter-cursor {
+            display: inline-block;
+            width: 3px;
+            height: 1.3rem;
+            background-color: white;
+            margin-left: 5px;
+            animation: blink 1s infinite;
+            vertical-align: middle;
+        }
+        
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+        
+        .meaning-text.typing-complete .typewriter-cursor {
+            display: none;
+        }
+        
+        /* Author styling (if present) */
+        .quote-author {
+            font-size: 1.05rem;
+            font-weight: 500;
+            color: #667eea;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .quote-author::before {
+            content: '—';
+            color: #cbd5e0;
+            margin-right: 5px;
+        }
+        
+        /* Button container */
+        .button-container {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        /* New Quote button */
+        .new-quote-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 16px 45px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: 'Poppins', sans-serif;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            letter-spacing: 0.3px;
+        }
+        
+        /* Bookmark button */
+        .bookmark-btn {
+            background: transparent;
+            color: #667eea;
+            border: 2px solid #667eea;
+            padding: 16px 20px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: 'Poppins', sans-serif;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(102, 126, 234, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .bookmark-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .bookmark-btn.saved {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .bookmark-btn.saved:hover {
+            background: #5568d3;
+        }
+        
+        /* Saved Quotes button */
+        .saved-quotes-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            color: #667eea;
+            padding: 12px 20px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .saved-quotes-btn:hover {
+            background: rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .saved-quotes-btn .badge {
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+        
+        .new-quote-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .new-quote-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        .new-quote-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.5);
+        }
+        
+        .new-quote-btn:active {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .new-quote-btn i {
+            margin-right: 8px;
+            font-size: 0.9rem;
+        }
+        
+        /* Saved Quotes Modal */
+        .saved-quotes-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .saved-quotes-modal.show {
+            display: flex;
+        }
+        
+        .saved-quotes-content {
+            background: white;
+            border-radius: 24px;
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.3);
+            position: relative;
+            animation: slideUp 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .saved-quotes-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        
+        .saved-quotes-header h2 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin: 0;
+        }
+        
+        .close-modal-btn {
+            background: transparent;
+            border: none;
+            font-size: 1.5rem;
+            color: #718096;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+        }
+        
+        .close-modal-btn:hover {
+            background: #f7fafc;
+            color: #2d3748;
+        }
+        
+        .saved-quote-item {
+            background: #f7fafc;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s ease;
+        }
+        
+        .saved-quote-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .saved-quote-text {
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: #2d3748;
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+        
+        .saved-quote-author {
+            font-size: 0.95rem;
+            color: #667eea;
+            font-style: italic;
+            margin-bottom: 15px;
+        }
+        
+        .saved-quote-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        
+        .remove-quote-btn {
+            background: transparent;
+            border: 1px solid #e53e3e;
+            color: #e53e3e;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        
+        .remove-quote-btn:hover {
+            background: #e53e3e;
+            color: white;
+        }
+        
+        .empty-saved {
+            text-align: center;
+            padding: 60px 20px;
+            color: #718096;
+        }
+        
+        .empty-saved i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+        
+        .empty-saved p {
+            font-size: 1.1rem;
+        }
+        
+        .btn-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Fade-in animation for quote changes */
+        .quote-text,
+        .quote-author {
+            animation: fadeInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Loading state for button */
+        .new-quote-btn.loading {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+        
+        .new-quote-btn.loading .btn-content i {
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Responsive design for mobile devices */
+        @media (max-width: 768px) {
+            .greeting-container {
+                padding: 50px 35px;
+                border-radius: 28px;
+            }
+            
+            .greeting-icon {
+                font-size: 3.5rem;
+            }
+            
+            .greeting-text {
+                font-size: 2rem;
+            }
+            
+            .greeting-subtext {
+                font-size: 1rem;
+            }
+            
+            .continue-btn {
+                padding: 14px 40px;
+                font-size: 1rem;
+            }
+            
+            .quote-container {
+                height: 550px;
+            }
+            
+            .card-front,
+            .card-back {
+                padding: 40px 30px;
+                border-radius: 20px;
+            }
+            
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .quote-icon {
+                font-size: 2.5rem;
+            }
+            
+            .quote-text {
+                font-size: 1.35rem;
+                min-height: 120px;
+                padding: 0 5px;
+            }
+            
+            .quote-text::before {
+                font-size: 3rem;
+                left: -5px;
+                top: -15px;
+            }
+            
+            .quote-author {
+                font-size: 0.95rem;
+            }
+            
+            .new-quote-btn {
+                padding: 14px 35px;
+                font-size: 0.95rem;
+            }
+            
+            .bookmark-btn {
+                padding: 14px 18px;
+                font-size: 0.95rem;
+            }
+            
+            .button-container {
+                flex-direction: column;
+            }
+            
+            .saved-quotes-btn {
+                top: 15px;
+                right: 15px;
+                padding: 10px 16px;
+                font-size: 0.85rem;
+            }
+            
+            .meaning-header {
+                font-size: 1.3rem;
+            }
+            
+            .meaning-icon {
+                font-size: 2rem;
+            }
+            
+            .meaning-text {
+                font-size: 1.1rem;
+                min-height: 180px;
+                padding: 0 15px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .greeting-container {
+                padding: 40px 25px;
+                border-radius: 24px;
+            }
+            
+            .greeting-icon {
+                font-size: 3rem;
+            }
+            
+            .greeting-text {
+                font-size: 1.75rem;
+            }
+            
+            .greeting-subtext {
+                font-size: 0.95rem;
+            }
+            
+            .continue-btn {
+                padding: 12px 35px;
+                font-size: 0.95rem;
+                width: 100%;
+            }
+            
+            .quote-container {
+                height: 500px;
+            }
+            
+            .card-front,
+            .card-back {
+                padding: 35px 25px;
+            }
+            
+            .header h1 {
+                font-size: 1.3rem;
+            }
+            
+            .header p {
+                font-size: 0.85rem;
+            }
+            
+            .quote-text {
+                font-size: 1.15rem;
+                min-height: 100px;
+                line-height: 1.7;
+            }
+            
+            .quote-text::before {
+                font-size: 2.5rem;
+            }
+            
+            .quote-author {
+                font-size: 0.9rem;
+            }
+            
+            .new-quote-btn {
+                padding: 12px 30px;
+                font-size: 0.9rem;
+                width: 100%;
+            }
+            
+            .bookmark-btn {
+                padding: 12px 16px;
+                font-size: 0.9rem;
+                width: 100%;
+            }
+            
+            .saved-quotes-btn {
+                top: 10px;
+                right: 10px;
+                padding: 8px 12px;
+                font-size: 0.8rem;
+            }
+            
+            .saved-quotes-content {
+                padding: 30px 20px;
+            }
+            
+            .meaning-header {
+                font-size: 1.1rem;
+            }
+            
+            .meaning-icon {
+                font-size: 1.8rem;
+            }
+            
+            .meaning-text {
+                font-size: 1rem;
+                min-height: 150px;
+                padding: 0 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Greeting Page -->
+    <div class="greeting-container" id="greetingContainer">
+        <div class="greeting-icon" id="greetingIcon">
+            <i class="fas fa-sun"></i>
+        </div>
+        <div class="greeting-text" id="greetingText">Good Morning!</div>
+        <div class="greeting-subtext" id="greetingSubtext">Welcome to your daily dose of inspiration</div>
+        <button class="continue-btn" onclick="showMainPage()">
+            Continue
+            <i class="fas fa-arrow-right"></i>
+        </button>
+    </div>
+    
+    <!-- Saved Quotes Button -->
+    <button class="saved-quotes-btn" onclick="showSavedQuotes()" id="savedQuotesBtn">
+        <i class="fas fa-book"></i>
+        <span>Saved</span>
+        <span class="badge" id="savedCount">0</span>
+    </button>
+    
+    <!-- Main Quote Generator Page -->
+    <div class="quote-container" id="quoteContainer">
+        <div class="card-inner" id="cardInner">
+            <!-- Front of Card - Quote -->
+            <div class="card-front">
+                <div class="header">
+                    <h1>Daily Inspiration</h1>
+                    <p>Get motivated with a new quote every time</p>
+                </div>
+                
+                <i class="fas fa-quote-left quote-icon"></i>
+                
+                <div class="quote-text" id="quoteText">Click the button to get a random quote!</div>
+                <div class="quote-author" id="quoteAuthor"></div>
+                
+                <div class="button-container">
+                    <button class="new-quote-btn" onclick="getRandomQuote()" id="quoteBtn">
+                        <span class="btn-content">
+                            <i class="fas fa-sync-alt"></i>
+                            New Quote
+                        </span>
+                    </button>
+                    <button class="bookmark-btn" onclick="toggleBookmark()" id="bookmarkBtn">
+                        <i class="far fa-bookmark"></i>
+                        <span>Save</span>
+                    </button>
+                </div>
+                
+                <div class="flip-hint" id="flipHint">
+                    <i class="fas fa-sync-alt"></i>
+                    <span>Click card to see meaning</span>
+                </div>
+            </div>
+            
+            <!-- Back of Card - Meaning -->
+            <div class="card-back">
+                <div class="meaning-icon">
+                    <i class="fas fa-lightbulb"></i>
+                </div>
+                <div class="meaning-header">Meaning</div>
+                <div class="meaning-text" id="meaningText">
+                    <span id="meaningContent"></span>
+                </div>
+                <div style="margin-top: 20px; font-size: 0.85rem; opacity: 0.8;">
+                    <i class="fas fa-hand-pointer"></i> Click to flip back
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Saved Quotes Modal -->
+    <div class="saved-quotes-modal" id="savedQuotesModal" onclick="closeModalOnBackdrop(event)">
+        <div class="saved-quotes-content" onclick="event.stopPropagation()">
+            <div class="saved-quotes-header">
+                <h2><i class="fas fa-book"></i> Saved Quotes</h2>
+                <button class="close-modal-btn" onclick="closeSavedQuotes()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="savedQuotesList">
+                <!-- Saved quotes will be inserted here -->
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // ============================================
+        // GREETING PAGE FUNCTIONALITY
+        // ============================================
+        
+        // Function to get time-based greeting
+        // This function determines the appropriate greeting based on the current time of day
+        function getTimeBasedGreeting() {
+            const hour = new Date().getHours();
+            let greeting, subtext, icon;
+            
+            // Determine greeting based on time of day
+            if (hour >= 5 && hour < 12) {
+                // Morning: 5:00 AM - 11:59 AM
+                greeting = "Good Morning!";
+                subtext = "Start your day with positive energy";
+                icon = "fa-sun";
+            } else if (hour >= 12 && hour < 17) {
+                // Afternoon: 12:00 PM - 4:59 PM
+                greeting = "Good Afternoon!";
+                subtext = "Keep the momentum going";
+                icon = "fa-cloud-sun";
+            } else if (hour >= 17 && hour < 21) {
+                // Evening: 5:00 PM - 8:59 PM
+                greeting = "Good Evening!";
+                subtext = "Reflect on your achievements today";
+                icon = "fa-moon";
+            } else {
+                // Night: 9:00 PM - 4:59 AM
+                greeting = "Good Night!";
+                subtext = "Rest well and dream big";
+                icon = "fa-moon";
+            }
+            
+            return { greeting, subtext, icon };
+        }
+        
+        // Function to display the greeting
+        function displayGreeting() {
+            const { greeting, subtext, icon } = getTimeBasedGreeting();
+            
+            document.getElementById('greetingText').textContent = greeting;
+            document.getElementById('greetingSubtext').textContent = subtext;
+            
+            // Update icon
+            const iconElement = document.getElementById('greetingIcon');
+            iconElement.innerHTML = `<i class="fas ${icon}"></i>`;
+        }
+        
+        // Function to show main page and hide greeting
+        function showMainPage() {
+            const greetingContainer = document.getElementById('greetingContainer');
+            const quoteContainer = document.getElementById('quoteContainer');
+            
+            // Fade out greeting
+            greetingContainer.style.opacity = '0';
+            greetingContainer.style.transform = 'scale(0.95)';
+            greetingContainer.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+            
+            // After fade out, hide greeting and show main page
+            setTimeout(() => {
+                greetingContainer.classList.add('hidden');
+                quoteContainer.classList.add('show');
+                
+                // Load initial quote
+                getRandomQuote();
+            }, 500);
+        }
+        
+        // ============================================
+        // SAVED QUOTES FUNCTIONALITY
+        // ============================================
+        
+        // Get saved quotes from localStorage
+        function getSavedQuotes() {
+            const saved = localStorage.getItem('savedQuotes');
+            return saved ? JSON.parse(saved) : [];
+        }
+        
+        // Save quotes to localStorage
+        function saveQuotesToStorage(quotes) {
+            localStorage.setItem('savedQuotes', JSON.stringify(quotes));
+            updateSavedCount();
+        }
+        
+        // Check if current quote is saved
+        function isQuoteSaved(quoteText) {
+            const saved = getSavedQuotes();
+            return saved.some(q => q.text === quoteText);
+        }
+        
+        // Toggle bookmark for current quote
+        function toggleBookmark() {
+            const quoteText = document.getElementById('quoteText').textContent;
+            const quoteAuthor = document.getElementById('quoteAuthor').textContent;
+            const currentQuote = {
+                text: quoteText,
+                author: quoteAuthor || 'Unknown',
+                date: new Date().toISOString()
+            };
+            
+            let saved = getSavedQuotes();
+            const bookmarkBtn = document.getElementById('bookmarkBtn');
+            const bookmarkIcon = bookmarkBtn.querySelector('i');
+            
+            if (isQuoteSaved(quoteText)) {
+                // Remove from saved
+                saved = saved.filter(q => q.text !== quoteText);
+                bookmarkBtn.classList.remove('saved');
+                bookmarkIcon.className = 'far fa-bookmark';
+                bookmarkBtn.querySelector('span').textContent = 'Save';
+            } else {
+                // Add to saved
+                saved.push(currentQuote);
+                bookmarkBtn.classList.add('saved');
+                bookmarkIcon.className = 'fas fa-bookmark';
+                bookmarkBtn.querySelector('span').textContent = 'Saved';
+            }
+            
+            saveQuotesToStorage(saved);
+        }
+        
+        // Update saved count badge
+        function updateSavedCount() {
+            const saved = getSavedQuotes();
+            const badge = document.getElementById('savedCount');
+            badge.textContent = saved.length;
+            if (saved.length === 0) {
+                badge.style.display = 'none';
+            } else {
+                badge.style.display = 'flex';
+            }
+        }
+        
+        // Show saved quotes modal
+        function showSavedQuotes() {
+            const modal = document.getElementById('savedQuotesModal');
+            const list = document.getElementById('savedQuotesList');
+            const saved = getSavedQuotes();
+            
+            if (saved.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-saved">
+                        <i class="fas fa-book-open"></i>
+                        <p>No saved quotes yet. Start saving your favorites!</p>
+                    </div>
+                `;
+            } else {
+                list.innerHTML = saved.map((quote, index) => `
+                    <div class="saved-quote-item">
+                        <div class="saved-quote-text">"${quote.text}"</div>
+                        <div class="saved-quote-author">— ${quote.author}</div>
+                        <div class="saved-quote-actions">
+                            <button class="remove-quote-btn" onclick="removeSavedQuote('${quote.text.replace(/'/g, "\\'")}')">
+                                <i class="fas fa-trash"></i> Remove
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            modal.classList.add('show');
+        }
+        
+        // Close saved quotes modal
+        function closeSavedQuotes() {
+            const modal = document.getElementById('savedQuotesModal');
+            modal.classList.remove('show');
+        }
+        
+        // Close modal when clicking backdrop
+        function closeModalOnBackdrop(event) {
+            if (event.target.id === 'savedQuotesModal') {
+                closeSavedQuotes();
+            }
+        }
+        
+        // Remove a saved quote
+        function removeSavedQuote(quoteText) {
+            let saved = getSavedQuotes();
+            saved = saved.filter(q => q.text !== quoteText);
+            saveQuotesToStorage(saved);
+            showSavedQuotes(); // Refresh the list
+            
+            // Update bookmark button if this is the current quote
+            const currentQuoteText = document.getElementById('quoteText').textContent;
+            if (currentQuoteText === quoteText) {
+                const bookmarkBtn = document.getElementById('bookmarkBtn');
+                bookmarkBtn.classList.remove('saved');
+                bookmarkBtn.querySelector('i').className = 'far fa-bookmark';
+                bookmarkBtn.querySelector('span').textContent = 'Save';
+            }
+        }
+        
+        // Update bookmark button state when quote changes
+        function updateBookmarkButton() {
+            const quoteText = document.getElementById('quoteText').textContent;
+            const bookmarkBtn = document.getElementById('bookmarkBtn');
+            const bookmarkIcon = bookmarkBtn.querySelector('i');
+            
+            if (isQuoteSaved(quoteText)) {
+                bookmarkBtn.classList.add('saved');
+                bookmarkIcon.className = 'fas fa-bookmark';
+                bookmarkBtn.querySelector('span').textContent = 'Saved';
+            } else {
+                bookmarkBtn.classList.remove('saved');
+                bookmarkIcon.className = 'far fa-bookmark';
+                bookmarkBtn.querySelector('span').textContent = 'Save';
+            }
+        }
+        
+        // Hide flip hint after first flip
+        let flipHintShown = false;
+        
+        // ============================================
+        // QUOTE GENERATOR FUNCTIONALITY
+        // ============================================
+        
+        // Array of motivational quotes and affirmations
+        // Each quote is an object with 'text' (required), optionally 'author', and 'meaning'
+        const quotes = [
+            {
+                text: "The only way to do great work is to love what you do.",
+                author: "Steve Jobs",
+                meaning: "Passion is the foundation of excellence. When you genuinely love your work, it transforms from a job into a calling, enabling you to push boundaries and create something truly remarkable."
+            },
+            {
+                text: "Believe you can and you're halfway there.",
+                author: "Theodore Roosevelt",
+                meaning: "Self-belief is a powerful catalyst for success. When you have confidence in your abilities, you've already overcome half the obstacles. The mind is your greatest asset in achieving your goals."
+            },
+            {
+                text: "Success is not final, failure is not fatal: it is the courage to continue that counts.",
+                author: "Winston Churchill",
+                meaning: "Life is a continuous journey, not a destination. Success doesn't mean you've finished, and failure doesn't mean you're finished. What truly matters is your resilience and determination to keep moving forward."
+            },
+            {
+                text: "The future belongs to those who believe in the beauty of their dreams.",
+                author: "Eleanor Roosevelt",
+                meaning: "Dreams are the blueprints of your future. Those who hold onto their dreams with conviction and work towards them are the ones who shape tomorrow. Your vision today becomes your reality tomorrow."
+            },
+            {
+                text: "I am capable of achieving anything I set my mind to.",
+                meaning: "This affirmation reinforces your inner strength and potential. When you truly believe in your capabilities and commit to your goals, there are no limits to what you can accomplish. Your mind is your most powerful tool."
+            },
+            {
+                text: "Every day is a fresh start and a new opportunity.",
+                author: "Unknown",
+                meaning: "Each sunrise brings a clean slate. Yesterday's mistakes don't define today, and today's opportunities are limitless. Embrace the gift of a new beginning and make the most of every moment."
+            },
+            {
+                text: "The only person you are destined to become is the person you decide to be.",
+                author: "Ralph Waldo Emerson",
+                meaning: "Your destiny is not predetermined—it's a choice. You have the power to shape your character, your path, and your future through the decisions you make every day. You are the architect of your own life."
+            },
+            {
+                text: "I am strong, confident, and ready to face any challenge.",
+                meaning: "This affirmation builds mental resilience and self-assurance. When you acknowledge your strength and confidence, you prepare yourself to tackle obstacles with courage and determination, knowing you have what it takes to succeed."
+            },
+            {
+                text: "It does not matter how slowly you go as long as you do not stop.",
+                author: "Confucius",
+                meaning: "Progress, no matter how small, is still progress. The key to success is consistency and persistence. Even if you're moving slowly, as long as you keep moving forward, you're on the right path to achieving your goals."
+            },
+            {
+                text: "I attract positive energy and opportunities into my life.",
+                meaning: "Your mindset creates your reality. When you focus on positivity and remain open to possibilities, you naturally draw positive experiences and opportunities toward you. Your energy attracts similar energy."
+            },
+            {
+                text: "The way to get started is to quit talking and begin doing.",
+                author: "Walt Disney",
+                meaning: "Action is the bridge between dreams and reality. While planning and talking have their place, nothing happens until you take that first step. Stop overthinking and start doing—that's where transformation begins."
+            },
+            {
+                text: "I am worthy of success and happiness.",
+                meaning: "You deserve all the good things life has to offer. Your worth is not determined by external validation but by your inherent value as a person. Claim your right to success and happiness, and work towards them with confidence."
+            },
+            {
+                text: "Don't watch the clock; do what it does. Keep going.",
+                author: "Sam Levenson",
+                meaning: "Time moves forward relentlessly, and so should you. Instead of worrying about time passing, focus on continuous progress. Like a clock that never stops, keep moving forward with determination and purpose."
+            },
+            {
+                text: "I am grateful for all the blessings in my life.",
+                meaning: "Gratitude transforms your perspective and opens your heart to more blessings. When you acknowledge and appreciate what you have, you create space for more positive experiences and attract abundance into your life."
+            },
+            {
+                text: "The greatest glory in living lies not in never falling, but in rising every time we fall.",
+                author: "Nelson Mandela",
+                meaning: "True strength is demonstrated not by avoiding failure, but by how you respond to it. Every fall is a lesson, and every rise is a testament to your resilience. Your greatest achievements come from your ability to persevere."
+            }
+        ];
+        
+        // Function to type text with typewriter effect
+        // This function displays text character by character, creating a typewriter animation
+        function typeWriter(element, text, speed = 20) {
+            const meaningText = document.getElementById('meaningText');
+            element.textContent = '';
+            meaningText.classList.remove('typing-complete');
+            
+            let i = 0;
+            function type() {
+                if (i < text.length) {
+                    element.textContent = text.substring(0, i + 1);
+                    // Add cursor
+                    meaningText.innerHTML = element.textContent + '<span class="typewriter-cursor"></span>';
+                    i++;
+                    setTimeout(type, speed);
+                } else {
+                    // Remove cursor after typing is complete
+                    element.textContent = text;
+                    meaningText.classList.add('typing-complete');
+                }
+            }
+            type();
+        }
+        
+        // Function to flip the card
+        function flipCard() {
+            const cardInner = document.getElementById('cardInner');
+            cardInner.classList.toggle('flipped');
+            
+            // Hide flip hint after first manual flip
+            if (!flipHintShown) {
+                const flipHint = document.getElementById('flipHint');
+                if (flipHint) {
+                    flipHint.classList.remove('show');
+                    flipHintShown = true;
+                }
+            }
+        }
+        
+        // Function to get and display a random quote
+        // This function selects a random quote, displays it, flips the card, and shows the meaning with typewriter effect
+        function getRandomQuote() {
+            const quoteBtn = document.getElementById('quoteBtn');
+            const quoteTextElement = document.getElementById('quoteText');
+            const quoteAuthorElement = document.getElementById('quoteAuthor');
+            const cardInner = document.getElementById('cardInner');
+            const meaningContent = document.getElementById('meaningContent');
+            
+            // Add loading state to button
+            quoteBtn.classList.add('loading');
+            
+            // Reset card to front if it was flipped
+            cardInner.classList.remove('flipped');
+            
+            // Clear previous meaning
+            meaningContent.textContent = '';
+            
+            // Fade out current quote
+            quoteTextElement.style.opacity = '0';
+            quoteAuthorElement.style.opacity = '0';
+            
+            // After a short delay, update the quote
+            setTimeout(() => {
+                // Generate a random index between 0 and the length of the quotes array
+                const randomIndex = Math.floor(Math.random() * quotes.length);
+                
+                // Get the quote object at the random index
+                const selectedQuote = quotes[randomIndex];
+                
+                // Update the quote text
+                quoteTextElement.textContent = selectedQuote.text;
+                
+                // Update the author if it exists, otherwise hide the author element
+                if (selectedQuote.author) {
+                    quoteAuthorElement.textContent = selectedQuote.author;
+                } else {
+                    quoteAuthorElement.textContent = '';
+                }
+                
+                // Trigger the fade-in animation by removing and re-adding the animation
+                quoteTextElement.style.animation = 'none';
+                quoteAuthorElement.style.animation = 'none';
+                
+                // Use requestAnimationFrame to ensure the browser processes the style change
+                // before re-applying the animation
+                requestAnimationFrame(() => {
+                    quoteTextElement.style.animation = '';
+                    quoteAuthorElement.style.animation = '';
+                    quoteTextElement.style.opacity = '1';
+                    quoteAuthorElement.style.opacity = '1';
+                });
+                
+                // Update bookmark button state
+                updateBookmarkButton();
+                
+                // Remove loading state
+                quoteBtn.classList.remove('loading');
+                
+                // Show flip hint if not shown before
+                const flipHint = document.getElementById('flipHint');
+                if (!flipHintShown && flipHint) {
+                    flipHint.classList.add('show');
+                    setTimeout(() => {
+                        if (flipHint) {
+                            flipHint.classList.remove('show');
+                            flipHintShown = true;
+                        }
+                    }, 5000); // Show for 5 seconds
+                }
+                
+                // After showing the quote, flip the card to show meaning
+                setTimeout(() => {
+                    cardInner.classList.add('flipped');
+                    
+                    // Start typewriter effect for meaning after flip animation starts
+                    setTimeout(() => {
+                        if (selectedQuote.meaning) {
+                            typeWriter(meaningContent, selectedQuote.meaning, 20);
+                        } else {
+                            meaningContent.textContent = "This quote speaks to the power of positive thinking and self-belief.";
+                        }
+                    }, 400); // Wait for flip animation to be halfway
+                }, 1500); // Show quote for 1.5 seconds before flipping
+            }, 300);
+        }
+        
+        // ============================================
+        // PAGE INITIALIZATION
+        // ============================================
+        // Initialize the greeting page when the page loads
+        window.addEventListener('DOMContentLoaded', () => {
+            displayGreeting();
+            updateSavedCount();
+            
+            // Add click event to card to flip it back
+            const cardInner = document.getElementById('cardInner');
+            if (cardInner) {
+                cardInner.addEventListener('click', function(e) {
+                    // Don't flip if clicking buttons
+                    if (!e.target.closest('.new-quote-btn') && 
+                        !e.target.closest('.bookmark-btn') &&
+                        !e.target.closest('.button-container')) {
+                        flipCard();
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
